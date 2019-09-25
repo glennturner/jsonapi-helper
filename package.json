@@ -1,0 +1,14 @@
+{
+  "name": "jsonapi-helper",
+  "version": "1.0.0",
+  "description": "A niche helper for processing JSON API responses.",
+	"files": [
+		"index.js"
+	],
+  "repository": {
+    "type": "git",
+    "url": "git@git.standalone.com:glenn/jsonapi-helper.git"
+  },
+  "author": "Glenn Turner",
+  "license": "ISC"
+}
