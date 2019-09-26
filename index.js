@@ -1,5 +1,7 @@
 /*
   Processes passed data based on JSON-API defaults into more manageable data.
+
+  This should probably be refactored as a class.
 */
 export const processData = (data) => {
   let processed
@@ -16,44 +18,19 @@ export const processData = (data) => {
 }
 
 export const processIncludes = (processed, opts = {}) => {
-  if (!processed.relationships || !processed.included) {
+  if (!processed.included) {
     return processed
   }
 
-  function hasOne (rel) {
-    return !Array.isArray(rel)
-  }
-
-  // use `relationships` to retrieve records.
-  for (let rel in processed.relationships) {
-    // skip if there are already relationship attributes.
-    if (processed.relationships[rel].attributes) { continue }
-
-    let relObjs = processed.relationships[rel]
-    let relHasOne = hasOne(relObjs)
-
-    let relObj = (relHasOne ? relObjs : relObjs[0])
-    let relObjType
-    if (relObj) {
-      relObjType = relObj.type
-    }
-
-    let included = processed.included.filter(item => {
-      return item.type === relObjType
+  if (Array.isArray(processed)) {
+    processed = processed.map((item) => {
+      item.included = processed.included
+      return includesToRelationships(item, opts)
     })
-
-    if (included.length) {
-      let item = (relHasOne ? included[0] : included)
-
-      if (opts.attr_includes) {
-        processed[rel] = relHasOne ? processReturnedObject(item) : processReturnedArray(item)
-      } else {
-        processed.relationships[rel] = {
-          data: item
-        }
-      }
-    }
+  } else {
+    processed = includesToRelationships(processed, opts)
   }
+
 
   return processed
 }
@@ -121,4 +98,41 @@ export const processErrors = (resp) => {
   }
 
   return err
+}
+
+/* Private methods */
+
+const hasOne = (rel) => {
+  return !Array.isArray(rel)
+}
+
+const includesToRelationships = (processed, opts = {}) => {
+  for (let rel in processed.relationships) {
+    // skip if there are already relationship attributes.
+    if (processed.relationships[rel].attributes) { continue }
+
+    let relObjs = processed.relationships[rel]
+    const relHasOne = hasOne(relObjs)
+    const relArr = relHasOne ? [ relObjs ] : relObjs
+
+    let included = processed.included.filter(item => {
+      return relArr.filter(obj => {
+        return item.type === obj.type && item.id === obj.id
+      }).length > 0
+    })
+
+    if (included.length) {
+      let item = (relHasOne ? included[0] : included)
+
+      if (opts.attr_includes) {
+        processed[rel] = relHasOne ? processReturnedObject(item) : processReturnedArray(item)
+      } else {
+        processed.relationships[rel] = {
+          data: item
+        }
+      }
+    }
+  }
+
+  return processed
 }
