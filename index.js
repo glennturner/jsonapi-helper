@@ -25,10 +25,10 @@ export const processIncludes = (processed, opts = {}) => {
   if (Array.isArray(processed)) {
     processed = processed.map((item) => {
       item.included = processed.included
-      return includesToRelationships(item, opts)
+      return _includesToRelationships(item, opts)
     })
   } else {
-    processed = includesToRelationships(processed, opts)
+    processed = _includesToRelationships(processed, opts)
   }
 
 
@@ -83,9 +83,6 @@ export const processReturnedObject = (obj) => {
 // Emits to parent for generic error handling.
 // Otherwise, simply override this method
 export const processErrors = (resp) => {
-  console.log('ERROR')
-  console.error(resp)
-
   let err = resp.response.data.error
   const errs = resp.response.data.errors
   if (errs && errs.length) {
@@ -102,17 +99,17 @@ export const processErrors = (resp) => {
 
 /* Private methods */
 
-const hasOne = (rel) => {
+const _hasOne = (rel) => {
   return !Array.isArray(rel)
 }
 
-const includesToRelationships = (processed, opts = {}) => {
+const _includesToRelationships = (processed, opts = {}) => {
   for (let rel in processed.relationships) {
     // skip if there are already relationship attributes.
     if (processed.relationships[rel].attributes) { continue }
 
     let relObjs = processed.relationships[rel]
-    const relHasOne = hasOne(relObjs)
+    const relHasOne = _hasOne(relObjs)
     const relArr = relHasOne ? [ relObjs ] : relObjs
 
     let included = processed.included.filter(item => {
