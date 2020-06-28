@@ -10,7 +10,13 @@ A vanilla JS package to help process returned JSONAPI-formatted JSON. Use when:
 
 Process a successful standard JSONAPI response:
 
-> processedJSON = processSuccess(jsonObj)
+> processedJSON = processSuccess(jsonObj, opts)
+
+Valid opts include:
+
+- `attr_includes`: This opt moves included objects to be embedded in any related objects.
+- `recursive`: This opt causes any nested objects to have their attributes, relations, 
+  and included objects processed just like the root object.
 
 Process a generic error response:
 
