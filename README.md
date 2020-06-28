@@ -8,11 +8,27 @@ A vanilla JS package to help process returned JSONAPI-formatted JSON. Use when:
 
 ## Usage
 
-> jsonapi = processSuccess(jsonapi)
+Process a successful standard JSONAPI response:
+
+> processedJSON = processSuccess(jsonObj)
+
+Process a generic error response:
+
+> processedJSON = processErrors(jsonObj)
 
 ## Installation
 
 > npm i jsonapi-helper
+
+## Changelog
+
+### [1.1.0] - 2020-06-27
+
+- Added recursion by default. 
+
+### [1.0.0] - 2019-11-20
+
+- Initial release version.
 
 ## Author
 
