@@ -7,7 +7,7 @@
 // Processes passed data.
 // Valid opts:
 //   - attr_includes: moves included object to the related objects.
-//   - no_recursion: prevents running processing on child objects.
+//   - recursive: allows running processing on child objects.
 const processSuccess = (resp, opts = {}) => {
   resp = resp || {}
   const body = resp.data || {}
@@ -48,17 +48,22 @@ const _processData = (data, opts = {}) => {
   if (isObject) {
     processed = _processReturnedObject(data)
 
-    if (!opts.no_recursion) {
-      for (let key of Object.keys(processed)) {
-        if (_isObject(processed[key]) && processed[key] && processed[key].data) {
-          processed[key] = _processData(processed[key].data, opts)
-          // console.log(processed)
-        }
-      }
+    if (opts.recursive) {
+      processed = _processObj(processed, opts)
     }
 
   } else {
     processed = _processReturnedArray(data)
+  }
+
+  return processed
+}
+
+const _processObj = (processed, opts = {}) => {
+  for (let key of Object.keys(processed)) {
+    if (_isObject(processed[key]) && processed[key] && processed[key].data) {
+      processed[key] = _processData(processed[key].data, opts)
+    }
   }
 
   return processed
