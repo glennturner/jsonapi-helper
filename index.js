@@ -3,21 +3,73 @@
 
   This should probably be refactored as a class.
 */
-export const processData = (data) => {
+
+// Processes passed data.
+// Valid opts:
+//   - attr_includes: moves included object to the related objects.
+//   - recursive: allows running processing on child objects.
+const processSuccess = (resp, opts = {}) => {
+  resp = resp || {}
+  const body = resp.data || {}
+  const data = body.data || {}
+  const included = body.included || []
+
+  let processed = _processData(data, opts)
+  processed.included = included
+  processed = _processIncludes(processed, opts)
+
+  return processed
+}
+
+// Emits to parent for generic error handling.
+// Otherwise, simply override this method
+const processErrors = (resp) => {
+  let err = resp.response.data.error
+  const errs = resp.response.data.errors
+  if (errs && errs.length) {
+    err = resp.response.data.errors[0]
+  } else if (errs && !errs.length) {
+    err = ''
+    Object.keys(errs).forEach((item) => {
+      err += [item, errs[item]].join(' ')
+    })
+  }
+
+  return err
+}
+
+/* Private methods */
+
+const _processData = (data, opts = {}) => {
   let processed
   // We expect either an object or array to be returned.
-  const isArray = Array.isArray(data)
+  const isObject = _isObject(data)
 
-  if (isArray) {
-    processed = processReturnedArray(data)
+  if (isObject) {
+    processed = _processReturnedObject(data)
+
+    if (opts.recursive) {
+      processed = _processObj(processed, opts)
+    }
+
   } else {
-    processed = processReturnedObject(data)
+    processed = _processReturnedArray(data)
   }
 
   return processed
 }
 
-export const processIncludes = (processed, opts = {}) => {
+const _processObj = (processed, opts = {}) => {
+  for (let key of Object.keys(processed)) {
+    if (_isObject(processed[key]) && processed[key] && processed[key].data) {
+      processed[key] = _processData(processed[key].data, opts)
+    }
+  }
+
+  return processed
+}
+
+const _processIncludes = (processed, opts = {}) => {
   if (!processed.included) {
     return processed
   }
@@ -35,27 +87,13 @@ export const processIncludes = (processed, opts = {}) => {
   return processed
 }
 
-// Processes passed data.
-export const processSuccess = (resp, opts = {}) => {
-  resp = resp || {}
-  const body = resp.data || {}
-  const data = body.data || {}
-  const included = body.included || []
-
-  let processed = processData(data)
-  processed.included = included
-  processed = processIncludes(processed, opts)
-
-  return processed
-}
-
 // JSON-API array processing.
-export const processReturnedArray = (arr) => {
+const _processReturnedArray = (arr) => {
   let items = []
 
   for (let item of arr) {
     items.push(
-      processReturnedObject(item)
+      _processReturnedObject(item)
     )
   }
 
@@ -63,7 +101,7 @@ export const processReturnedArray = (arr) => {
 }
 
 // JSON-API object processing.
-export const processReturnedObject = (obj) => {
+const _processReturnedObject = (obj) => {
   let attrs = obj.attributes || {}
   attrs.relationships = attrs.relationships || {}
   attrs.id = obj.id
@@ -72,7 +110,7 @@ export const processReturnedObject = (obj) => {
   if (obj.relationships) {
     for (let k in obj.relationships) {
       if (obj.relationships[k].data) {
-        attrs.relationships[k] = processData(obj.relationships[k].data)
+        attrs.relationships[k] = _processData(obj.relationships[k].data)
       }
     }
   }
@@ -80,24 +118,9 @@ export const processReturnedObject = (obj) => {
   return attrs
 }
 
-// Emits to parent for generic error handling.
-// Otherwise, simply override this method
-export const processErrors = (resp) => {
-  let err = resp.response.data.error
-  const errs = resp.response.data.errors
-  if (errs && errs.length) {
-    err = resp.response.data.errors[0]
-  } else if (errs && !errs.length) {
-    err = ''
-    Object.keys(errs).forEach((item) => {
-      err += [item, errs[item]].join(' ')
-    })
-  }
-
-  return err
+const _isObject = (obj) => {
+  return !Array.isArray(obj) && (typeof obj === 'object')
 }
-
-/* Private methods */
 
 const _hasOne = (rel) => {
   return !Array.isArray(rel)
@@ -122,7 +145,7 @@ const _includesToRelationships = (processed, opts = {}) => {
       let item = (relHasOne ? included[0] : included)
 
       if (opts.attr_includes) {
-        processed[rel] = relHasOne ? processReturnedObject(item) : processReturnedArray(item)
+        processed[rel] = relHasOne ? _processReturnedObject(item) : _processReturnedArray(item)
       } else {
         processed.relationships[rel] = {
           data: item
@@ -133,3 +156,6 @@ const _includesToRelationships = (processed, opts = {}) => {
 
   return processed
 }
+
+exports.processSuccess = processSuccess
+exports.processErrors = processErrors
