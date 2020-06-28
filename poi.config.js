@@ -1,9 +1,13 @@
 module.exports = {
   entry: './index.js',
-  filename: {
-    js: 'jsonapi-helper.min.js'
+  output: {
+    dir: 'dist',
+    fileNames: {
+      js: 'jsonapi-helper.min.js'
+    },
+    format: 'cjs'
   },
-  sourceMap: true,
-  html: false,
-  vue: true
+  babel: {
+    jsx: 'vue'
+  }
 };
