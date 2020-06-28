@@ -186,9 +186,13 @@ beforeEach(() => {
 describe('Public', function () {
   describe('#processSuccess', function () {
     it('should merge data and attributes', function () {
+      const expectedDisplayName = resp.data.data.attributes.author.data.attributes.display_name
+
       let processed = jsonapi.processSuccess(resp)
       assert.equal(processed.id, resp.data.data.id)
       assert.equal(processed.created_at, resp.data.data.attributes.created_at)
+      assert.equal(processed.created_at, resp.data.data.attributes.created_at)
+      assert.equal(processed.author.data.attributes.display_name, expectedDisplayName)
     })
 
     it('should recursively merge data and attributes', function () {
