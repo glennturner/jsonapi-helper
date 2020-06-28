@@ -28,6 +28,10 @@ Process a generic error response:
 
 ## Changelog
 
+### [1.1.1] - 2020-06-28
+
+- Updated poi handling for v12.
+
 ### [1.1.0] - 2020-06-27
 
 - Added optional recursion. This will be set to be the default in a future update.
