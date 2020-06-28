@@ -24,7 +24,9 @@ Process a generic error response:
 
 ### [1.1.0] - 2020-06-27
 
-- Added recursion by default. 
+- Added optional recursion. This will be set to be the default in a future update.
+
+- Added preliminary mocha tests.
 
 ### [1.0.0] - 2019-11-20
 
