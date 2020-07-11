@@ -26,6 +26,12 @@ Process a generic error response:
 
 > npm i jsonapi-helper
 
+## Tests
+
+Tests are implemented via `mocha`
+
+> npm test
+
 ## Changelog
 
 ### [1.1.1] - 2020-06-28
