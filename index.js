@@ -53,7 +53,7 @@ const _processData = (data, opts = {}) => {
     }
 
   } else {
-    processed = _processReturnedArray(data)
+    processed = _processReturnedArray(data, opts)
   }
 
   return processed
@@ -63,6 +63,17 @@ const _processObj = (processed, opts = {}) => {
   for (let key of Object.keys(processed)) {
     if (_isObject(processed[key]) && processed[key] && processed[key].data) {
       processed[key] = _processData(processed[key].data, opts)
+    // This is a bit hacky -- it should just use _processData.
+    } else if (
+      Array.isArray(processed[key]) &&
+        processed[key][0] &&
+        processed[key][0].data &&
+        opts.recursive
+    ) {
+      processed[key] = processed[key].map(item => {
+        return Array.isArray(item.data) ?
+          _processReturnedArray(item.data, opts) : _processObj(item.data, opts)
+      })
     }
   }
 
@@ -88,12 +99,12 @@ const _processIncludes = (processed, opts = {}) => {
 }
 
 // JSON-API array processing.
-const _processReturnedArray = (arr) => {
+const _processReturnedArray = (arr, opts = {}) => {
   let items = []
 
   for (let item of arr) {
     items.push(
-      _processReturnedObject(item)
+      _processReturnedObject(item, opts)
     )
   }
 
