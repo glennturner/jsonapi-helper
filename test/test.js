@@ -34,9 +34,26 @@ beforeEach(() => {
             }
           },
           "post_at": "2019-04-14T04:18:54Z",
-          "assets": {
-            "data": []
-          },
+          "assets": [
+            {
+              "data": {
+                "asset_data": {
+                  "data": {
+                    "attributes": {
+                      "byte_size": 12345,
+                      "checksum": "TdiB0pwp+Q/e46uv184PYg==",
+                      "content_type": "application/x-ipynb+json",
+                      "filename": "003_expresion_circense.pzl",
+                      "key": "f4rkk7gnphovry9lz4ryjnihwg4a",
+                      "path": "/rails/active_storage/blobs/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBEUT09IiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--09cd6420305df0762620133547dc0037a7fccdf8/003_expresion_circense.pzl"
+                    },
+                    "id": "3",
+                    "type": "blob",
+                  }
+                }
+              }
+            }
+          ],
           "puzzle_date": null,
           "pzl": null,
           "publisher": {
@@ -197,11 +214,16 @@ describe('Public', function () {
 
     it('should recursively merge data and attributes', function () {
       const expectedDisplayName = resp.data.data.attributes.author.data.attributes.display_name
+      const expectedAssetDataChk = resp.data.data.attributes.assets[0].data.asset_data.data.attributes.checksum
       let processed = jsonapi.processSuccess(resp, { recursive: true })
 
       assert.equal(
         processed.author.display_name,
         expectedDisplayName
+      )
+      assert.equal(
+        processed.assets[0].asset_data.checksum,
+        expectedAssetDataChk
       )
     })
   })
