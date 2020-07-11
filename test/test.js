@@ -34,9 +34,9 @@ beforeEach(() => {
             }
           },
           "post_at": "2019-04-14T04:18:54Z",
-          "assets": [
-            {
-              "data": {
+          "assets": {
+            "data": [
+              {
                 "asset_data": {
                   "data": {
                     "attributes": {
@@ -52,8 +52,8 @@ beforeEach(() => {
                   }
                 }
               }
-            }
-          ],
+            ]
+          },
           "puzzle_date": null,
           "pzl": null,
           "publisher": {
@@ -214,7 +214,7 @@ describe('Public', function () {
 
     it('should recursively merge data and attributes', function () {
       const expectedDisplayName = resp.data.data.attributes.author.data.attributes.display_name
-      const expectedAssetDataChk = resp.data.data.attributes.assets[0].data.asset_data.data.attributes.checksum
+      const expectedAssetDataChk = resp.data.data.attributes.assets.data[0].asset_data.data.attributes.checksum
       let processed = jsonapi.processSuccess(resp, { recursive: true })
 
       assert.equal(

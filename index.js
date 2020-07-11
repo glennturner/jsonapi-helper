@@ -63,17 +63,6 @@ const _processObj = (processed, opts = {}) => {
   for (let key of Object.keys(processed)) {
     if (_isObject(processed[key]) && processed[key] && processed[key].data) {
       processed[key] = _processData(processed[key].data, opts)
-    // This is a bit hacky -- it should just use _processData.
-    } else if (
-      Array.isArray(processed[key]) &&
-        processed[key][0] &&
-        processed[key][0].data &&
-        opts.recursive
-    ) {
-      processed[key] = processed[key].map(item => {
-        return Array.isArray(item.data) ?
-          _processReturnedArray(item.data, opts) : _processObj(item.data, opts)
-      })
     }
   }
 
@@ -103,9 +92,17 @@ const _processReturnedArray = (arr, opts = {}) => {
   let items = []
 
   for (let item of arr) {
-    items.push(
-      _processReturnedObject(item, opts)
-    )
+    if (_isObject(item)) {
+      for (let objItem in item) {
+        if (item[objItem].data) {
+          item[objItem] = _processData(item[objItem].data, opts)
+        }
+      }
+      items.push(item)
+    } else {
+      const processedItem = _processData(item, opts)
+      items.push(processedItem)
+    }
   }
 
   return items
