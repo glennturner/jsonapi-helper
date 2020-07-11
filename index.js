@@ -93,13 +93,12 @@ const _processReturnedArray = (arr, opts = {}) => {
 
   for (let item of arr) {
     if (_isObject(item)) {
-      for (let objItem in item) {
-        if (item[objItem].data) {
-          item[objItem] = _processData(item[objItem].data, opts)
-        } else if (item[objItem].attributes) {
-          item[objItem] = _processData(item[objItem], opts)
-        }
+      if (item.data) {
+        item = _processData(item.data, opts)
+      } else if (item.attributes) {
+        item = _processData(item, opts)
       }
+
       items.push(item)
     } else {
       const processedItem = _processData(item, opts)
