@@ -34,6 +34,10 @@ Tests are implemented via `mocha`
 
 ## Changelog
 
+### [1.1.2] - 2020-07-10
+
+- Improved recursive array handling.
+
 ### [1.1.1] - 2020-06-28
 
 - Updated poi handling for v12.
