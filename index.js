@@ -92,6 +92,8 @@ const _processReturnedArray = (arr, opts = {}) => {
   let items = []
 
   for (let item of arr) {
+    if (!item) { continue }
+
     if (_isObject(item)) {
       if (item.data) {
         item = _processData(item.data, opts)
