@@ -2,12 +2,14 @@
   Processes passed data based on JSON-API defaults into more manageable data.
 
   This should probably be refactored as a class.
-*/
 
-// Processes passed data.
-// Valid opts:
-//   - attr_includes: moves included object to the related objects.
-//   - recursive: allows running processing on child objects.
+  Processes passed data.
+  Valid opts:
+     - attr_includes: moves included object to the related objects.
+     - merge_attrs: moves embedded objects to the root element. This goes against
+         the JSONAPI object structure, but reads cleaner.
+     - recursive: allows running processing on child objects.
+*/
 const processSuccess = (resp, opts = {}) => {
   resp = resp || {}
   const body = resp.data || {}
@@ -61,8 +63,17 @@ const _processData = (data, opts = {}) => {
 
 const _processObj = (processed, opts = {}) => {
   for (let key of Object.keys(processed)) {
-    if (_isObject(processed[key]) && processed[key] && processed[key].data) {
-      processed[key] = _processData(processed[key].data, opts)
+    if (processed[key] && _isObject(processed[key])) {
+      if (processed[key].data) {
+        processed[key] = _processData(processed[key].data, opts)
+      }
+
+      if (opts.merge_attrs && processed[key].attributes) {
+        processed[key] = _processData(processed[key].attributes, opts)
+        delete processed[key].attributes
+      }
+    } else if (processed[key] && Array.isArray(processed[key])) {
+      processed[key] = _processReturnedArray(processed[key], opts)
     }
   }
 
