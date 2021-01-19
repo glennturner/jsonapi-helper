@@ -15,6 +15,7 @@ Process a successful standard JSONAPI response:
 Valid opts include:
 
 - `attr_includes`: This opt moves included objects to be embedded in any related objects.
+- `merge_attrs`: moves embedded objects to the parent element. This goes against the JSONAPI object structure, but reads cleaner.
 - `recursive`: This opt causes any nested objects to have their attributes, relations, 
   and included objects processed just like the root object.
 
