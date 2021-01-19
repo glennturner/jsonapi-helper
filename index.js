@@ -50,7 +50,7 @@ const _processData = (data, opts = {}) => {
   if (isObject) {
     processed = _processReturnedObject(data)
 
-    if (opts.recursive) {
+    if (opts.merge_attrs || opts.recursive) {
       processed = _processObj(processed, opts)
     }
 
