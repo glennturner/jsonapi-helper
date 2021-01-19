@@ -6,7 +6,7 @@
   Processes passed data.
   Valid opts:
      - attr_includes: moves included object to the related objects.
-     - merge_attrs: moves embedded objects to the root element. This goes against
+     - merge_attrs: moves embedded objects to the parent element. This goes against
          the JSONAPI object structure, but reads cleaner.
      - recursive: allows running processing on child objects.
 */
