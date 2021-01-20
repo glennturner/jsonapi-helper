@@ -69,7 +69,7 @@ const _processObj = (processed, opts = {}) => {
       }
 
       if (opts.merge_attrs && processed[key].attributes) {
-        processed[key] = _processData(processed[key].attributes, opts)
+        processed[key] = _processObj(processed[key].attributes, opts)
         delete processed[key].attributes
       }
     } else if (processed[key] && Array.isArray(processed[key])) {
