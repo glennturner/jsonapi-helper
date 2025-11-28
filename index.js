@@ -53,8 +53,7 @@ const _processData = (data, opts = {}) => {
     if (opts.merge_attrs || opts.recursive) {
       processed = _processObj(processed, opts)
     }
-
-  } else {
+  } else if (Array.isArray(data)) {
     processed = _processReturnedArray(data, opts)
   }
 
