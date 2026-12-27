@@ -214,6 +214,46 @@ describe('Public', function () {
       assert.equal(processed.author.data.attributes.display_name, expectedDisplayName)
     })
 
+    describe('included relationships', function () {
+      const userWithProjects = (attributes) => ({
+        data: {
+          data: {
+            id: '1',
+            type: 'users',
+            attributes,
+            relationships: { projects: { data: [{ id: '2', type: 'projects' }] } }
+          },
+          included: [{ id: '2', type: 'projects', attributes: { name: 'included' } }]
+        }
+      })
+
+      it('keeps an embedded collection when attr_includes is enabled', function () {
+        const projects = [{ name: 'embedded', details: { active: true } }]
+        const processed = jsonapi.processSuccess(userWithProjects({ projects }), { attr_includes: true })
+
+        assert.strictEqual(processed.projects, projects)
+      })
+
+      it('preserves an explicitly null attribute', function () {
+        const processed = jsonapi.processSuccess(userWithProjects({ projects: null }), { attr_includes: true })
+
+        assert.strictEqual(processed.projects, null)
+      })
+
+      it('still moves includes to a missing attribute', function () {
+        const processed = jsonapi.processSuccess(userWithProjects({}), { attr_includes: true })
+
+        assert.equal(processed.projects[0].name, 'included')
+      })
+
+      it('still populates the relationship separately by default', function () {
+        const processed = jsonapi.processSuccess(userWithProjects({ projects: [] }))
+
+        assert.deepStrictEqual(processed.projects, [])
+        assert.equal(processed.relationships.projects.data[0].attributes.name, 'included')
+      })
+    })
+
     it('should recursively merge data and attributes', function () {
       const expectedDisplayName = resp.data.data.attributes.author.data.attributes.display_name
       const expectedAssetDataChk = resp.data.data.attributes.assets.data[0].attributes.asset_data.data.attributes.checksum
