@@ -152,6 +152,9 @@ const _includesToRelationships = (processed, opts = {}) => {
     // skip if there are already relationship attributes.
     if (processed.relationships[rel].attributes) { continue }
 
+    // An embedded attribute takes precedence, even when its value is null.
+    if (opts.attr_includes && Object.prototype.hasOwnProperty.call(processed, rel)) { continue }
+
     let relObjs = processed.relationships[rel]
     const relHasOne = _hasOne(relObjs)
     const relArr = relHasOne ? [ relObjs ] : relObjs
